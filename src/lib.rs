@@ -583,9 +583,10 @@ impl SeqHashBuilder {
     #[must_use]
     #[cfg(feature = "parallel")]
     pub fn threads(mut self, num_threads: usize) -> Self {
+        let cores = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
         self.threads = match num_threads {
-            0 => num_cpus::get(),
-            x => num_cpus::get().min(x),
+            0 => cores,
+            x => cores.min(x),
         };
         self
     }
