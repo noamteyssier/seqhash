@@ -416,7 +416,7 @@ mod serde_lookup {
                 return Err(E::custom("lookup buffer length is not a multiple of 16"));
             }
             let mut map = HashMap::with_capacity(bytes.len() / 16);
-            for pair in bytes.chunks_exact(16) {
+            for pair in bytes.as_chunks::<16>().0 {
                 let hash = u64::from_le_bytes(pair[0..8].try_into().unwrap());
                 let entry = u64::from_le_bytes(pair[8..16].try_into().unwrap());
                 map.insert(hash, Entry(entry));
