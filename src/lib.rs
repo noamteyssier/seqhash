@@ -416,7 +416,7 @@ mod serde_lookup {
                 return Err(E::custom("lookup buffer length is not a multiple of 16"));
             }
             let mut map = HashMap::with_capacity(bytes.len() / 16);
-            for pair in bytes.chunks_exact(16) {
+            for pair in bytes.as_chunks::<16>().0 {
                 let hash = u64::from_le_bytes(pair[0..8].try_into().unwrap());
                 let entry = u64::from_le_bytes(pair[8..16].try_into().unwrap());
                 map.insert(hash, Entry(entry));
@@ -583,9 +583,10 @@ impl SeqHashBuilder {
     #[must_use]
     #[cfg(feature = "parallel")]
     pub fn threads(mut self, num_threads: usize) -> Self {
+        let cores = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
         self.threads = match num_threads {
-            0 => num_cpus::get(),
-            x => num_cpus::get().min(x),
+            0 => cores,
+            x => cores.min(x),
         };
         self
     }
